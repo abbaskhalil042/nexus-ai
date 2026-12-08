@@ -1,0 +1,29 @@
+class UserService {
+  tenantId = "";
+
+  async getUser(tenantId, delay) {
+    this.tenantId = tenantId;
+
+    console.log("Started:", tenantId);
+
+    await new Promise(resolve => {
+      setTimeout(resolve, delay);
+    });
+
+    console.log({
+      expected: tenantId,
+      actual: this.tenantId
+    });
+  }
+}
+
+const userService = new UserService();
+
+async function main() {
+  await Promise.all([
+    userService.getUser("TENANT_A", 2000),
+    userService.getUser("TENANT_B", 1000)
+  ]);
+}
+
+main();
