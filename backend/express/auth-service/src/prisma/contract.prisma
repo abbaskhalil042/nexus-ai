@@ -1,0 +1,86 @@
+// use prisma-8
+
+enum PROVIDER {
+  GOOGLE
+  EMAIL
+}
+
+enum CreditTransactionType {
+  CREDIT
+  DEBIT
+}
+//users tables 
+model User {
+  id        Int                @id @default(autoincrement())
+  email     String             @unique
+  username  String?
+  name      String?
+  hash_password String?
+  provider  PROVIDER @default(EMAIL)
+  credits   Credit?
+  sessions Session[]
+  password_reset_tokens PasswordResetToken[]
+  profile String?
+  createdAt DateTime          @default(now()) @onCreate(now())
+  reset_password_at DateTime @default(now()) @onCreate(now())
+  is_email_verified Boolean
+  updatedAt temporal.UpdatedAt
+}
+
+model PasswordResetToken {
+  id         Int       @id @default(autoincrement())
+
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token_hash String   @unique
+  expires_at DateTime
+  used_at    DateTime?
+  created_at DateTime @default(now()) @onCreate(now())
+
+  // @@index([userId])
+}
+
+model Credit {
+  id     Int  @id @default(autoincrement())
+  userId Int  @unique
+  credits Int @default(1000)
+  user   User @relation(fields: [userId], references: [id])
+  usages String[]
+  creditTransaction CreditTransaction[]
+  created_at DateTime @default(now()) @onCreate(now())
+}
+
+model CreditTransaction {
+  id            Int      @id @default(autoincrement())
+  creditId      Int
+  credit        Credit   @relation(fields: [creditId], references: [id], onDelete: Cascade)
+  credits_count Int
+  type          CreditTransactionType
+  description   String?
+  created_at    DateTime @default(now()) @onCreate(now())
+
+  // @@index([creditId])
+}
+
+
+model Session{
+  id Int  @id @default(autoincrement())
+  ip_address String?
+  user_agent String?
+  device_name String?
+  refresh_tokens  Refresh_token[]
+  user_id Int
+  user User @relation(fields: [user_id],references: [id])
+}
+
+
+model Refresh_token{
+  id Int  @id @default(autoincrement())
+  session Session @relation(fields: [session_id], references:[id])
+  session_id Int
+  hash_refresh_token  String   @unique
+  used_at DateTime?
+  revoked_at DateTime?
+  expired_at DateTime
+  created_at DateTime @default(now()) @onCreate(now())
+}

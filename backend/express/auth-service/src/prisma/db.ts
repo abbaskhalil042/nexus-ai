@@ -1,7 +1,7 @@
 import "dotenv/config";
 import postgres from "@prisma/orm-postgres/runtime";
 import { contractFromJson } from "@prisma/orm-postgres/static";
-import type { Contract } from "./contract.d.js";
+import type { Contract } from "./contract.js";
 import contractJson from "./contract.json" with { type: "json" };
 import { env } from "../config/env.js";
 
@@ -18,6 +18,6 @@ export const connectDB = async () => {
 };
 
 export const disconnectDB = async () => {
-  await db.close();
+  await (db as typeof db & { close(): Promise<void> }).close();
   console.log("db disconnected successfully");
 };

@@ -16,9 +16,7 @@
     "noImplicitReturns": true,
     "sourceMap": true,
     "resolveJsonModule": true,
-    "types": [
-      "node"
-    ]
+    "types": ["node"]
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]
