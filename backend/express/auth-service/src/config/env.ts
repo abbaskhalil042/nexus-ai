@@ -10,12 +10,12 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4001),
   DATABASE_URL: z.string().min(1),
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
+  JWT_SECRET: z.string().min(1),
+  JWT_ACCESS_TOKEN: z.string().min(1),
+  JWT_REFRESH_TOKEN: z.string().min(1),
+  GOOGLE_CLIENT_ID: z.string().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().min(1),
+  GOOGLE_CALLBACK_URL: z.string().min(1),
 });
 
-const safeParsed = envSchema.safeParse(process.env);
-
-if (!safeParsed.success) {
-  console.error("Invalid env schema", safeParsed.error.flatten().fieldErrors);
-}
-
-export const env = safeParsed.data;
+export const env = envSchema.parse(process.env);

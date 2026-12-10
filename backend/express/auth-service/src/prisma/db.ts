@@ -1,5 +1,6 @@
 import "dotenv/config";
 import postgres from "@prisma/orm-postgres/runtime";
+import { orm } from "@prisma/orm-family-sql/orm-client";
 import { contractFromJson } from "@prisma/orm-postgres/static";
 import type { Contract } from "./contract.js";
 import contractJson from "./contract.json" with { type: "json" };
@@ -7,10 +8,17 @@ import { env } from "../config/env.js";
 
 export const contract = contractFromJson<Contract>(contractJson);
 
-export const db = postgres({
+const client = postgres({
   contract,
   url: env?.DATABASE_URL,
 });
+
+type TypedDatabase = typeof client & {
+  orm: ReturnType<typeof orm<Contract>>;
+  close(): Promise<void>;
+};
+
+export const db = client as TypedDatabase;
 
 export const connectDB = async () => {
   await db.connect();
@@ -18,6 +26,6 @@ export const connectDB = async () => {
 };
 
 export const disconnectDB = async () => {
-  await (db as typeof db & { close(): Promise<void> }).close();
+  await db.close();
   console.log("db disconnected successfully");
 };

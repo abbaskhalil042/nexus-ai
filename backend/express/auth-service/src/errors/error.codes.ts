@@ -12,14 +12,46 @@ type ErrorMessage = {
   statusCode: number;
   message: string;
 };
-const ERROR_CODES: Partial<Record<ErrorCodes, ErrorMessage>> = {
-  INVALID_CREDENTIAL: {
+
+const ERROR_CODES: Record<ErrorCodes, ErrorMessage> = {
+  UNAUTHORIZED: {
     statusCode: 401,
-    message: "Credential is not valid",
+    message: "You are not authorized to perform this action",
   },
+
   USER_NOT_FOUND: {
     statusCode: 404,
-    message: "User not found ",
+    message: "User not found",
+  },
+
+  USER_ALREADY_EXIST: {
+    statusCode: 409,
+    message: "User already exists",
+  },
+
+  PASSWORD_MISMATCHED: {
+    statusCode: 401,
+    message: "Password does not match",
+  },
+
+  TOKEN_NOT_VALID: {
+    statusCode: 401,
+    message: "Token is not valid",
+  },
+
+  TOKEN_EXPIRED: {
+    statusCode: 401,
+    message: "Token has expired",
+  },
+
+  EMAIL_NOT_VERIFIED: {
+    statusCode: 403,
+    message: "Email address is not verified",
+  },
+
+  INVALID_CREDENTIAL: {
+    statusCode: 401,
+    message: "Invalid credentials",
   },
 };
 

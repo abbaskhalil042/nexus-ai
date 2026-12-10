@@ -16,6 +16,7 @@ model User {
   username  String?
   name      String?
   hash_password String?
+  google_id String? @unique
   provider  PROVIDER @default(EMAIL)
   credits   Credit?
   sessions Session[]

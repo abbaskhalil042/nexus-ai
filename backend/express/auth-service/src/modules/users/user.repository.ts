@@ -5,11 +5,23 @@
 // Subscription	Which plan a user or workspace is subscribed to
 // Payment	Financial transactions, payment verification and refunds
 
-import { db } from "../../prisma/db";
+import { db } from "../../prisma/db.js";
+import { registerUser, UserRecord } from "./user.type.js";
 
+class UserRepository {
+  static async create(payload: registerUser) {
+    return await db.orm.public.User.create(payload);
+  }
 
-// class UserRepository{
-//      static async userCreate(payload){
-//         await db.orm.public.user
-//     }
-// }
+  static async findUnique(email: string): Promise<UserRecord | null> {
+    return (await db.orm.public.User.where({
+      email,
+    }).first()) as UserRecord | null;
+  }
+
+  static async profile(payload: any) {
+    return await db.orm.public.User.include("sessions").all();
+  }
+}
+
+export default UserRepository;
