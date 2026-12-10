@@ -1,6 +1,12 @@
-import 'dotenv/config';
-import { defineConfig as ormConfig, postgres18, postgresDriver } from '@prisma/orm-postgres/config';
-import { definePrismaConfig } from 'prisma/config';
+import { config as loadEnv } from "dotenv";
+import {
+  defineConfig as ormConfig,
+  postgres18,
+  postgresDriver,
+} from "@prisma/orm-postgres/config";
+import { definePrismaConfig } from "prisma/config";
+
+const loadedEnv = loadEnv().parsed ?? {};
 
 export default definePrismaConfig({
   orm: ormConfig({
@@ -9,7 +15,7 @@ export default definePrismaConfig({
       requiredCapabilities: [...postgres18, ...postgresDriver],
     },
     db: {
-      connection: process.env['DATABASE_URL']!,
+      connection: loadedEnv["DATABASE_URL"]!,
     },
   }),
 });

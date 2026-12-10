@@ -91,6 +91,15 @@ class UserServices extends UserRepository {
 
   //! login with google
   static async googleLoginService() {
+    /**
+     * npx prisma db sign
+From the auth-service directory, run:
+
+docker compose up -d postgres
+npx prisma db update --dry-run
+npx prisma db update
+npx prisma db sign
+     */
     // 1. Find user using Google ID.
 
     // 2. If found, authenticate existing user.
