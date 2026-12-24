@@ -97,7 +97,60 @@ npm install -D \
   ../../../shared-packages/typescript-config
 ```
 
-
-
 Connect to PostgreSQL inside Docker:
 docker compose exec postgres psql -U nexus -d postgres
+
+<!-- when you change in the contract file-->
+
+# When you change src/prisma/contract.prisma, run this from the auth service directory:
+
+npm run contract:emit
+npx prisma db update --dry-run
+npx prisma db update
+
+<!-- / -->
+
+cd backend/express/auth-service
+
+npx prisma contract emit
+npx prisma db update --dry-run
+npx prisma db update
+npx prisma db sign
+
+npm run typecheck
+npm run build
+
+Then commit and push:
+
+git add src/prisma/contract.prisma \
+ src/prisma/contract.json \
+ src/prisma/contract.d.ts \
+ migrations
+
+git commit -m "update database contract"
+git push origin main
+
+Important:
+
+- Always run commands inside backend/express/auth-service.
+- contract emit regenerates contract.json and contract.d.ts.
+- db update --dry-run previews changes.
+- db update applies changes to your local database.
+- Run db sign only after the database matches the contract.
+- Do not use db sign as a migration command.
+
+# <!-- google login  -->
+
+npm install passport passport-google-oidc
+
+npm install -D @types/passport-google-oidc @types/passport-openidconnect
+
+      /**
+     * npx prisma db sign
+    From the auth-service directory, run:
+
+docker compose up -d postgres
+npx prisma db update --dry-run
+npx prisma db update
+npx prisma db sign
+\*/

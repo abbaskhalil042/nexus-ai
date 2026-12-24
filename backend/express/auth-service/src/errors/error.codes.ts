@@ -6,7 +6,9 @@ export type ErrorCodes =
   | "TOKEN_NOT_VALID"
   | "TOKEN_EXPIRED"
   | "EMAIL_NOT_VERIFIED"
-  | "INVALID_CREDENTIAL";
+  | "INVALID_CREDENTIAL"
+  | "GOOGLE_AUTH_FAILED"
+  | "ACCOUNT_LINK_REQUIRED";
 
 type ErrorMessage = {
   statusCode: number;
@@ -52,6 +54,14 @@ const ERROR_CODES: Record<ErrorCodes, ErrorMessage> = {
   INVALID_CREDENTIAL: {
     statusCode: 401,
     message: "Invalid credentials",
+  },
+  GOOGLE_AUTH_FAILED: {
+    statusCode: 403,
+    message: "Google auth failed",
+  },
+  ACCOUNT_LINK_REQUIRED: {
+    statusCode: 401,
+    message: "Your google account link required",
   },
 };
 

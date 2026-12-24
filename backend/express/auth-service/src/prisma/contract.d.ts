@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'308816a747490a4f1f7a897807ea46f038a5f6eb39cf46ad9206c03c3883f4e5'>;
+  StorageHashBase<'d913950803f8833a3d9eea1176de10c560a3d8e17730bff1672d51c4f3c17d6b'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ef6169e3ccde5f5ebb90246acb40f41280fcbb51e77dadeed427ea05fc627bab'>;
+  ExecutionHashBase<'ee46372ce13289e17a6887f595bd9247f978df2ba95b9387ecf873cb2359b885'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -276,12 +276,6 @@ type FieldTypeOverrides = {
       readonly CreditTransaction: {
         readonly type: { readonly output: 'CREDIT' | 'DEBIT'; readonly input: 'CREDIT' | 'DEBIT' };
       };
-      readonly User: {
-        readonly provider: {
-          readonly output: 'GOOGLE' | 'EMAIL';
-          readonly input: 'GOOGLE' | 'EMAIL';
-        };
-      };
     };
   };
 };
@@ -305,12 +299,6 @@ type ColumnTypeOverrides = {
   readonly public: {
     readonly CreditTransaction: {
       readonly type: { readonly output: 'CREDIT' | 'DEBIT'; readonly input: 'CREDIT' | 'DEBIT' };
-    };
-    readonly User: {
-      readonly provider: {
-        readonly output: 'GOOGLE' | 'EMAIL';
-        readonly input: 'GOOGLE' | 'EMAIL';
-      };
     };
   };
 };
@@ -372,9 +360,12 @@ export namespace Models {
     readonly [RelationKeys]?: 'session';
   };
   export type public_Session = {
+    created_at: FieldOutputTypes['public']['Session']['created_at'];
     device_name: FieldOutputTypes['public']['Session']['device_name'];
+    expires_at: FieldOutputTypes['public']['Session']['expires_at'];
     id: FieldOutputTypes['public']['Session']['id'];
     ip_address: FieldOutputTypes['public']['Session']['ip_address'];
+    revoked_at: FieldOutputTypes['public']['Session']['revoked_at'];
     user_agent: FieldOutputTypes['public']['Session']['user_agent'];
     user_id: FieldOutputTypes['public']['Session']['user_id'];
     refresh_tokens: public_Refresh_token[];
@@ -390,7 +381,6 @@ export namespace Models {
     is_email_verified: FieldOutputTypes['public']['User']['is_email_verified'];
     name: FieldOutputTypes['public']['User']['name'];
     profile: FieldOutputTypes['public']['User']['profile'];
-    provider: FieldOutputTypes['public']['User']['provider'];
     reset_password_at: FieldOutputTypes['public']['User']['reset_password_at'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     username: FieldOutputTypes['public']['User']['username'];
@@ -714,10 +704,25 @@ type ContractBase = Omit<
             };
             readonly Session: {
               columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly device_name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly expires_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly id: {
@@ -734,6 +739,13 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly revoked_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly user_agent: {
@@ -830,16 +842,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly provider: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'EMAIL'>;
-                  };
-                  readonly many: false;
-                };
                 readonly reset_password_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -875,10 +877,6 @@ type ContractBase = Omit<
             readonly CreditTransactionType: {
               readonly kind: 'valueSet';
               readonly values: readonly ['CREDIT', 'DEBIT'];
-            };
-            readonly PROVIDER: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['GOOGLE', 'EMAIL'];
             };
           };
         };
@@ -1171,9 +1169,25 @@ type ContractBase = Omit<
           };
           readonly Session: {
             readonly fields: {
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly device_name: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expires_at: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -1182,6 +1196,14 @@ type ContractBase = Omit<
               readonly ip_address: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revoked_at: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
               readonly user_agent: {
                 readonly nullable: true;
@@ -1218,9 +1240,12 @@ type ContractBase = Omit<
               readonly table: 'Session';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly created_at: { readonly column: 'created_at' };
                 readonly device_name: { readonly column: 'device_name' };
+                readonly expires_at: { readonly column: 'expires_at' };
                 readonly id: { readonly column: 'id' };
                 readonly ip_address: { readonly column: 'ip_address' };
+                readonly revoked_at: { readonly column: 'revoked_at' };
                 readonly user_agent: { readonly column: 'user_agent' };
                 readonly user_id: { readonly column: 'user_id' };
               };
@@ -1262,10 +1287,6 @@ type ContractBase = Omit<
               };
               readonly profile: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly provider: {
-                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly reset_password_at: {
@@ -1337,7 +1358,6 @@ type ContractBase = Omit<
                 readonly is_email_verified: { readonly column: 'is_email_verified' };
                 readonly name: { readonly column: 'name' };
                 readonly profile: { readonly column: 'profile' };
-                readonly provider: { readonly column: 'provider' };
                 readonly reset_password_at: { readonly column: 'reset_password_at' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly username: { readonly column: 'username' };
@@ -1353,22 +1373,11 @@ type ContractBase = Omit<
               { readonly name: 'DEBIT'; readonly value: 'DEBIT' },
             ];
           };
-          readonly PROVIDER: {
-            readonly codecId: 'pg/text@1';
-            readonly members: readonly [
-              { readonly name: 'GOOGLE'; readonly value: 'GOOGLE' },
-              { readonly name: 'EMAIL'; readonly value: 'EMAIL' },
-            ];
-          };
         };
         readonly enumMemberTypes?: {
           readonly CreditTransactionType: readonly [
             { readonly name: 'CREDIT'; readonly value: 'CREDIT' },
             { readonly name: 'DEBIT'; readonly value: 'DEBIT' },
-          ];
-          readonly PROVIDER: readonly [
-            { readonly name: 'GOOGLE'; readonly value: 'GOOGLE' },
-            { readonly name: 'EMAIL'; readonly value: 'EMAIL' },
           ];
         };
       };
@@ -1445,6 +1454,18 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Refresh_token';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Session';
             readonly field: 'created_at';
             readonly namespace: 'public';
           };

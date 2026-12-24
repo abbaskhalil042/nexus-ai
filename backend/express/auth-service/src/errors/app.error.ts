@@ -15,14 +15,15 @@ export class AppError extends Error {
     Error.captureStackTrace(this, this.constructor);
   }
 
-  static from(erroCode: string) {
+  static from(erroCode: string): AppError {
     if (!Object.hasOwn(ERROR_CODES, erroCode)) {
       throw new AppError("Internal server Error", 500);
     }
 
     const code = ERROR_CODES[erroCode as keyof typeof ERROR_CODES];
 
-    return code;
+    // return code;
+    return new AppError(code.message, code.statusCode);
   }
 }
 // AppError.from("INVALID_CREDENTIAL"); -> retrurn

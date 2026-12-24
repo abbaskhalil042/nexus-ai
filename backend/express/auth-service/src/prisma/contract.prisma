@@ -1,10 +1,4 @@
 // use prisma-8
-
-enum PROVIDER {
-  GOOGLE
-  EMAIL
-}
-
 enum CreditTransactionType {
   CREDIT
   DEBIT
@@ -17,7 +11,6 @@ model User {
   name      String?
   hash_password String?
   google_id String? @unique
-  provider  PROVIDER @default(EMAIL)
   credits   Credit?
   sessions Session[]
   password_reset_tokens PasswordResetToken[]
@@ -30,7 +23,6 @@ model User {
 
 model PasswordResetToken {
   id         Int       @id @default(autoincrement())
-
   userId     Int
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   token_hash String   @unique
@@ -72,6 +64,8 @@ model Session{
   refresh_tokens  Refresh_token[]
   user_id Int
   user User @relation(fields: [user_id],references: [id])
+  created_at DateTime @default(now()) @onCreate(now())
+  revoked_at DateTime?
 }
 
 

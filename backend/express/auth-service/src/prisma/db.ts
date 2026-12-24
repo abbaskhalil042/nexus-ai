@@ -13,8 +13,13 @@ const client = postgres({
   url: env?.DATABASE_URL,
 });
 
+export type TransactionClient = {
+  orm: ReturnType<typeof orm<Contract>>;
+};
+
 type TypedDatabase = typeof client & {
   orm: ReturnType<typeof orm<Contract>>;
+  transaction<R>(fn: (tx: TransactionClient) => PromiseLike<R>): Promise<R>;
   close(): Promise<void>;
 };
 
