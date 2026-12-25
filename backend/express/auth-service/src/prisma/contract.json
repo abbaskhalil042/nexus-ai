@@ -27,6 +27,10 @@
     "User": {
       "model": "User",
       "namespace": "public"
+    },
+    "Verify_email": {
+      "model": "Verify_email",
+      "namespace": "public"
     }
   },
   "domain": {
@@ -470,16 +474,6 @@
                   "kind": "scalar"
                 }
               },
-              "expires_at": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -559,9 +553,6 @@
                 },
                 "device_name": {
                   "column": "device_name"
-                },
-                "expires_at": {
-                  "column": "expires_at"
                 },
                 "id": {
                   "column": "id"
@@ -718,6 +709,21 @@
                   "model": "Session",
                   "namespace": "public"
                 }
+              },
+              "verify_emails": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "user_id"
+                  ]
+                },
+                "to": {
+                  "model": "Verify_email",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -758,6 +764,110 @@
               },
               "namespaceId": "public",
               "table": "User"
+            }
+          },
+          "Verify_email": {
+            "fields": {
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expired_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "is_email_verified": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "token_hash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "user_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "user_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "created_at": {
+                  "column": "created_at"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "expired_at": {
+                  "column": "expired_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "is_email_verified": {
+                  "column": "is_email_verified"
+                },
+                "token_hash": {
+                  "column": "token_hash"
+                },
+                "user_id": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Verify_email"
             }
           }
         }
@@ -1171,14 +1281,6 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
-                "expires_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1348,6 +1450,107 @@
                   ]
                 }
               ]
+            },
+            "Verify_email": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "expired_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "is_email_verified": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "token_hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Verify_email_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Verify_email"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "Verify_email_user_id_idx_6c952402",
+                  "prefix": "Verify_email_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "token_hash"
+                  ]
+                }
+              ]
             }
           },
           "valueSet": {
@@ -1364,10 +1567,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d913950803f8833a3d9eea1176de10c560a3d8e17730bff1672d51c4f3c17d6b"
+    "storageHash": "4e6e3b2d0417fd9ecccdd669246d7dce487b58ea789ae8f2b0b0d98c8b0108a5"
   },
   "execution": {
-    "executionHash": "ee46372ce13289e17a6887f595bd9247f978df2ba95b9387ecf873cb2359b885",
+    "executionHash": "ee64e42bb055515b627caf9d2ed8045704c7b8e172803965ac183c4d9953c61b",
     "mutations": {
       "defaults": [
         {
@@ -1486,6 +1689,20 @@
           "ref": {
             "entry": "User",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Verify_email",
+            "field": "created_at",
             "namespace": "public"
           }
         }

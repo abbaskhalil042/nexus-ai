@@ -1,4 +1,4 @@
-import express, { Request } from "express";
+import express, { Request, Response } from "express";
 import { userController } from "./user.controller";
 import passport from "../../config/google.config";
 import { validateReqBody } from "../../middlewares/validateRequestBodyMiddleware";
@@ -32,10 +32,35 @@ authRouter.get(
   userController.googleCallback,
 );
 
+authRouter.post("/refresh", userController.refresh);
 // remain
-// authRouter.post("/logout");//using post for logout because it changes the state
-// authRouter.post("/refresh");
+authRouter.post("/logout", async (req: Request, res: Response) => {
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    path: "/",
+  });
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    path: "/",
+  });
+  return res.status(200).json({
+    status: true,
+    message: "Logged out successfully",
+  });
+}); //using post for logout because it changes the state
+
+// * /users/verify-email?token=	Verify OTP or token
+
 // email verificatoin
+authRouter.get("/verify-email", userController.verifyEmail);
+//! Also add rate limiting to prevent email abuse.
+
+authRouter.get("/resend-verification", userController.resendEmailVerify);
+
 // forgot password
 
 export default authRouter;

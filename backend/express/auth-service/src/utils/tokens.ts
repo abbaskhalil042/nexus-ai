@@ -19,6 +19,14 @@ export const generateRefreshToken = () => {
   return crypto.randomBytes(32).toString("hex");
 };
 
+export const generateVeficationEmail = () => {
+  return crypto.randomBytes(32).toString("hex");
+};
+
+export const hashVerificationEmail = (token: string) => {
+  return crypto.createHash("sha256").update(token).digest("hex");
+};
+
 export const hashRefreshToken = (token: string) => {
   return crypto.createHash("sha256").update(token).digest("hex");
 };

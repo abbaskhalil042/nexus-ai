@@ -1,10 +1,13 @@
+import { sendVerificationEmail } from "../../config/mailer";
 import { db } from "../../prisma/db";
 import { throwAppError } from "../../utils/errorHelper";
 import { hashPassword, verifyPassword } from "../../utils/password";
 import {
   generateAccessToken,
   generateRefreshToken,
+  generateVeficationEmail,
   hashRefreshToken,
+  hashVerificationEmail,
 } from "../../utils/tokens.js";
 import UserRepository from "./user.repository";
 import { GoogleLoginPayload, LoginInput, RegisterInput } from "./user.type";
@@ -26,6 +29,9 @@ class UserServices extends UserRepository {
 
     const hashedPassword = await hashPassword(password || "");
 
+    const emailToken = generateVeficationEmail();
+    const hashEmailToken = hashVerificationEmail(emailToken);
+
     const user = await db.transaction(async (tx) => {
       const user = await UserRepository.create(
         {
@@ -36,10 +42,20 @@ class UserServices extends UserRepository {
         },
         tx,
       );
+      await UserRepository.createVerifyEmailRecord(
+        {
+          user_id: user.id,
+          email: user.email,
+          token_hash: hashEmailToken,
+          expired_at: new Date(Date.now() + 5 * 60 * 1000),
+          is_email_verified: false,
+        },
+        tx,
+      );
 
       return user;
     });
-
+    await sendVerificationEmail(user?.email as string, emailToken);
     const { hash_password: hash, ...safeUser } = user;
     return safeUser;
   }
@@ -195,13 +211,140 @@ class UserServices extends UserRepository {
     const accessToken = generateAccessToken(createNewUser?.id as number);
 
     // 8. Generate AT + RT.
-
     // 10. Return user + raw tokens.
     return {
       createNewUser,
       accessToken,
       refreshToken,
     };
+  }
+
+  // rotating refresh token
+  static async refreshService(token: string) {
+    try {
+      if (!token) {
+        throwAppError("UNAUTHORIZED");
+      }
+
+      // finding token
+      const storedHash = await UserRepository.findRefreshToken(
+        hashRefreshToken(token),
+      );
+
+      if (!storedHash) throwAppError("UNAUTHORIZED");
+      const session = storedHash?.session;
+
+      if (!session || session.revoked_at || storedHash.revoked_at) {
+        throwAppError("UNAUTHORIZED");
+      }
+
+      // detecting the possible thef
+      if (storedHash?.used_at) {
+        await UserRepository.revokeSession(session?.id as number);
+        throwAppError("UNAUTHORIZED");
+      }
+
+      // expired
+      if (storedHash?.expired_at!! <= new Date()) {
+        throwAppError("TOKEN_EXPIRED");
+      }
+
+      // swappping old with new one
+
+      const refreshToken = generateRefreshToken();
+
+      const rotated = await db.transaction(async (tx) => {
+        const count = await UserRepository.markRefreshTokenUsed(
+          storedHash?.id as number,
+          tx,
+        );
+        if (count === 0) return false;
+
+        await UserRepository.createRefreshTokenRecords(
+          {
+            hash_refresh_token: hashRefreshToken(refreshToken),
+            session_id: session?.id,
+            expired_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          },
+          tx,
+        );
+
+        return true;
+      });
+
+      // 7. another request used it first
+      if (!rotated) {
+        await UserRepository.revokeSession(session?.id as number);
+        return throwAppError("UNAUTHORIZED");
+      }
+      return {
+        accessToken: generateAccessToken(session?.user_id as number),
+        refreshToken,
+      };
+    } catch (error) {
+      //   logger.error({ error }, "Refresh token rotation failed");
+      console.log(error);
+      throw error;
+    }
+  }
+  // verify emial
+  static async verifyEmailService(token: string) {
+    if (!token) {
+      throwAppError("UNAUTHORIZED");
+    }
+
+    // hash the token and find out the token from the db
+    const tokenHash = hashVerificationEmail(token);
+    const storedHash = await UserRepository.findVerifiedEmailRecord(tokenHash);
+    // The lookup does not reject an already-used verification record. Add a check:
+
+    if (storedHash?.is_email_verified) {
+      throwAppError("UNAUTHORIZED");
+    }
+    // and check if verificatoin has expired or not
+    if (!storedHash || storedHash?.expired_at.getTime() <= Date.now()) {
+      throwAppError("UNAUTHORIZED");
+    }
+
+    // then mark the email verify _ true
+    await db.transaction(async (tx) => {
+      const result = await UserRepository.markVerifyEmailTrue(tokenHash, tx);
+      if (result !== 1) {
+        throwAppError("UNAUTHORIZED");
+      }
+      await UserRepository.markUserEmailVerified(
+        storedHash?.user_id as number,
+        tx,
+      );
+    });
+  }
+  static async resendService(token: string) {
+    const oldTokenHash = hashVerificationEmail(token);
+    const verificationRecord =
+      await UserRepository.findVerifiedEmailRecord(oldTokenHash);
+    if (!verificationRecord || verificationRecord.is_email_verified) {
+      throwAppError("UNAUTHORIZED");
+    }
+
+    const emailToken = generateVeficationEmail();
+    const hashEmailToken = hashVerificationEmail(emailToken);
+    await db.transaction(async (tx) => {
+      await UserRepository.createVerifyEmailRecord(
+        {
+          user_id: verificationRecord?.user_id,
+          email: verificationRecord?.email,
+          token_hash: hashEmailToken,
+          expired_at: new Date(Date.now() + 5 * 60 * 1000),
+          is_email_verified: false,
+        },
+        tx,
+      );
+    });
+
+    await sendVerificationEmail(
+      verificationRecord?.email as string,
+      emailToken,
+    );
   }
 }
 

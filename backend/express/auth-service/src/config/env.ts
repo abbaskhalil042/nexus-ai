@@ -16,6 +16,12 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().min(1),
   GOOGLE_CALLBACK_URL: z.url(),
   SESSION_SECRET: z.string().min(1),
+  SMTP_USER: z.string().email(),
+  SMTP_PASS: z.string().min(1),
+  SMTP_FROM: z.string().email(),
+  SMTP_HOST: z.string().min(1).default("smtp.gmail.com"),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  CLIENT_URL: z.url().default("http://localhost:3000"),
 });
 
 export const env = envSchema.parse(process.env);

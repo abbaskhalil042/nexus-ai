@@ -14,6 +14,7 @@ model User {
   credits   Credit?
   sessions Session[]
   password_reset_tokens PasswordResetToken[]
+  verify_emails Verify_email[]
   profile String?
   createdAt DateTime          @default(now()) @onCreate(now())
   reset_password_at DateTime @default(now()) @onCreate(now())
@@ -78,4 +79,18 @@ model Refresh_token{
   revoked_at DateTime?
   expired_at DateTime
   created_at DateTime @default(now()) @onCreate(now())
+}
+
+
+model Verify_email {
+  id                Int      @id @default(autoincrement())
+  user_id           Int
+  user              User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  email             String
+  token_hash        String   @unique
+  created_at        DateTime @default(now()) @onCreate(now())
+  expired_at        DateTime
+  is_email_verified Boolean  @default(false)
+
+  @@index([user_id])
 }
